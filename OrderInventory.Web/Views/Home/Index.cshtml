@@ -1,0 +1,78 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Dashboard</h2>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow-sm h-100">
+            <div class="card-body">
+                <div class="fs-6">Active products</div>
+                <div class="display-6">@Model.ProductCount</div>
+                <a class="stretched-link text-white-50 small" asp-controller="Products" asp-action="Index">View catalog »</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning shadow-sm h-100">
+            <div class="card-body">
+                <div class="fs-6">Products below reorder</div>
+                <div class="display-6">@Model.LowStockCount</div>
+                <a class="stretched-link text-dark small" asp-controller="Reorder" asp-action="Index">Reorder alerts »</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow-sm h-100">
+            <div class="card-body">
+                <div class="fs-6">Open purchase orders</div>
+                <div class="display-6">@Model.OpenPurchaseOrders</div>
+                <a class="stretched-link text-white-50 small" asp-controller="PurchaseOrders" asp-action="Index">Purchasing »</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow-sm h-100">
+            <div class="card-body">
+                <div class="fs-6">Stock value (at cost)</div>
+                <div class="display-6">@Model.TotalStockValue.ToString("C0")</div>
+                <a class="stretched-link text-white-50 small" asp-controller="Inventory" asp-action="Index">Inventory »</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Low stock (at or below reorder level)</span>
+        <span class="badge bg-warning text-dark">@Model.OpenReorderAlerts open alerts</span>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.LowStockItems.Count == 0)
+        {
+            <p class="text-muted p-3 mb-0">Everything is above its reorder level. 🎉</p>
+        }
+        else
+        {
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr><th>SKU</th><th>Product</th><th>Warehouse</th><th class="text-end">On hand</th><th class="text-end">Reorder level</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.LowStockItems)
+                {
+                    <tr>
+                        <td><code>@item.Sku</code></td>
+                        <td>@item.ProductName</td>
+                        <td>@item.WarehouseName</td>
+                        <td class="text-end fw-bold text-danger">@item.QuantityOnHand</td>
+                        <td class="text-end">@item.ReorderLevel</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

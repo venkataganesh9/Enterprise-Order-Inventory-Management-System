@@ -1,0 +1,42 @@
+@model ReceiveGoodsViewModel
+@{ ViewData["Title"] = "Receive goods"; }
+
+<h2 class="mb-3">Receive goods — @Model.PoNumber</h2>
+<p class="text-muted">Submitting runs <code>usp_ReceiveGoods</code>: it records a goods-receipt note, increments on-hand stock, writes the movement ledger and rolls the PO status forward — all in one transaction.</p>
+
+<form asp-action="Receive" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input type="hidden" asp-for="PurchaseOrderId" />
+    <input type="hidden" asp-for="PoNumber" />
+
+    <table class="table align-middle">
+        <thead>
+            <tr><th>Product</th><th class="text-end">Ordered</th><th class="text-end">Already received</th><th class="text-end">Outstanding</th><th style="width:150px">Receive now</th></tr>
+        </thead>
+        <tbody>
+        @for (int i = 0; i < Model.Lines.Count; i++)
+        {
+            <tr>
+                <td>
+                    @Model.Lines[i].ProductName
+                    <input type="hidden" asp-for="Lines[i].PurchaseOrderLineId" />
+                    <input type="hidden" asp-for="Lines[i].ProductId" />
+                    <input type="hidden" asp-for="Lines[i].ProductName" />
+                    <input type="hidden" asp-for="Lines[i].Ordered" />
+                    <input type="hidden" asp-for="Lines[i].AlreadyReceived" />
+                    <input type="hidden" asp-for="Lines[i].Outstanding" />
+                </td>
+                <td class="text-end">@Model.Lines[i].Ordered</td>
+                <td class="text-end">@Model.Lines[i].AlreadyReceived</td>
+                <td class="text-end">@Model.Lines[i].Outstanding</td>
+                <td><input asp-for="Lines[i].ReceiveNow" type="number" min="0" max="@Model.Lines[i].Outstanding" class="form-control form-control-sm" /></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-success">Confirm receipt</button>
+    <a asp-action="Details" asp-route-id="@Model.PurchaseOrderId" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

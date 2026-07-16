@@ -1,0 +1,45 @@
+@model List<ReorderAlert>
+@{ ViewData["Title"] = "Reorder alerts"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Reorder alerts</h2>
+    <form asp-action="Generate" method="post">
+        <button type="submit" class="btn btn-primary">⚙ Run reorder scan</button>
+    </form>
+</div>
+
+<p class="text-muted">
+    The scan runs the <code>usp_GenerateReorderAlerts</code> stored procedure, which raises an alert for every
+    product whose on-hand quantity is at or below its reorder level.
+</p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Raised</th><th>Product</th><th>Warehouse</th>
+            <th class="text-end">On hand</th><th class="text-end">Reorder level</th><th class="text-end">Suggested qty</th><th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td>@a.AlertDate.ToLocalTime().ToString("g")</td>
+            <td>@a.Product?.Name <small class="text-muted">(@a.Product?.Sku)</small></td>
+            <td>@a.Warehouse?.Name</td>
+            <td class="text-end fw-bold text-danger">@a.QuantityOnHand</td>
+            <td class="text-end">@a.ReorderLevel</td>
+            <td class="text-end">@a.SuggestedQuantity</td>
+            <td class="text-end">
+                <form asp-action="Resolve" asp-route-id="@a.Id" method="post" class="d-inline">
+                    <button class="btn btn-sm btn-outline-success">Resolve</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+@if (Model.Count == 0)
+{
+    <div class="alert alert-success">No open reorder alerts. Run a scan after stock drops to generate them.</div>
+}
